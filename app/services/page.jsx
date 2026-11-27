@@ -1,78 +1,24 @@
-'use client';
-
 import { Navbar } from '@/components/Navbar';
-import { Card } from '@/components/Card';
 import { FeatureCard } from '@/components/FeatureCard';
+import { Card } from '@/components/Card';
+import { fetchAppApi } from '@/lib/data';
 
-export default function Services() {
-  const services = [
-    {
-      icon: '🌐',
-      title: 'Web Development',
-      description: 'Custom web applications built with modern technologies and best practices.'
-    },
-    {
-      icon: '📱',
-      title: 'Responsive Design',
-      description: 'Beautiful, responsive designs that work seamlessly across all devices.'
-    },
-    {
-      icon: '🔐',
-      title: 'Security',
-      description: 'Enterprise-level security to protect your data and your users.'
-    },
-    {
-      icon: '⚡',
-      title: 'Performance',
-      description: 'Lightning-fast load times and optimized performance metrics.'
-    },
-    {
-      icon: '🛠️',
-      title: 'Support & Maintenance',
-      description: 'Ongoing support and maintenance to keep your application running smoothly.'
-    },
-    {
-      icon: '📈',
-      title: 'Scalability',
-      description: 'Solutions that grow with your business and handle increasing traffic.'
-    }
-  ];
-
-  return (
-    <>
-      <Navbar />
-
-      <div className="min-h-screen py-12 px-4 bg-gray-50">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-4xl font-bold mb-4 text-center">Our Services</h1>
-          <p className="text-center text-gray-600 mb-12 text-lg">
-            Comprehensive solutions to meet all your web development needs
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {services.map((service, idx) => (
-              <FeatureCard
-                key={idx}
-                icon={service.icon}
-                title={service.title}
-                description={service.description}
-              />
-            ))}
-          </div>
-
-          <Card title="Ready to Get Started?" className="mt-12 bg-blue-50">
-            <p className="text-gray-700 mb-6">
-              Choose from our range of services or tell us about your unique project and we'll create a custom solution for you.
-            </p>
-            <a
-              href="/login"
-              className="inline-block bg-blue-600 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-700 transition"
-            >
-              Start Now
-            </a>
-          </Card>
-        </div>
+export default async function Services() {
+  const services = await fetchAppApi('services');
+  return <>
+    <Navbar />
+    <main className="min-h-screen bg-gray-50 px-4 py-12">
+      <div className="mx-auto max-w-6xl">
+        <h1 className="mb-4 text-center text-4xl font-bold">Our Services</h1>
+        <p className="mb-12 text-center text-lg text-gray-600">Comprehensive solutions to meet all your web development needs</p>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">{services.map((service) => <FeatureCard key={service.title} {...service} />)}</div>
+        <Card title="Ready to Get Started?" className="mt-12 bg-blue-50">
+          <p className="mb-6 text-gray-700">Choose from our range of services or tell us about your unique project and we&apos;ll create a custom solution for you.</p>
+          <a href="/login" className="inline-block rounded-lg bg-blue-600 px-8 py-3 font-bold text-white transition hover:bg-blue-700">Start Now</a>
+        </Card>
       </div>
-    </>
-  );
+    </main>
+  </>;
 }
+
+

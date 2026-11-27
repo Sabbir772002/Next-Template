@@ -66,10 +66,11 @@ export default function Login() {
             <p className="mt-3 rounded bg-red-100 px-3 py-2 text-sm text-red-700">{error}</p>
           ) : null}
           <p className="text-center text-gray-600 mt-4">
-            Don't have account? <a href="/signup" className="text-blue-600 font-bold">Sign up</a>
+            Don&apos;t have account? <a href="/signup" className="text-blue-600 font-bold">Sign up</a>
           </p>
         </Card>
       </div>
     </>
   );
 }
+

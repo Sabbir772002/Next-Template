@@ -1,134 +1,33 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navbar } from '@/components/Navbar';
 import { Card } from '@/components/Card';
-import { Button } from '@/components/Button';
+
+const defaults = { emailNotifications: true, pushNotifications: false, darkMode: false, publicProfile: true, twoFactorAuth: false };
+const groups = [
+  { title: 'Notifications', items: [['emailNotifications', 'Email Notifications', 'Receive updates via email'], ['pushNotifications', 'Push Notifications', 'Get browser notifications']] },
+  { title: 'Privacy & Security', items: [['publicProfile', 'Public Profile', 'Allow others to view your profile'], ['twoFactorAuth', 'Two-Factor Authentication', 'Add extra security to your account']] },
+  { title: 'Appearance', items: [['darkMode', 'Dark Mode', 'Use dark theme']] },
+];
 
 export default function Settings() {
-  const [settings, setSettings] = useState({
-    emailNotifications: true,
-    pushNotifications: false,
-    darkMode: false,
-    publicProfile: true,
-    twoFactorAuth: false
-  });
+  const [settings, setSettings] = useState(defaults);
+  const [message, setMessage] = useState('');
+  useEffect(() => { fetch('/api/settings').then((response) => response.json()).then(setSettings).catch(() => setMessage('Could not load settings.')); }, []);
+  async function handleSave() {
+    const response = await fetch('/api/settings', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) });
+    setMessage(response.ok ? 'Settings saved successfully.' : 'Could not save settings.');
+  }
 
-  const handleToggle = (key) => {
-    setSettings({
-      ...settings,
-      [key]: !settings[key]
-    });
-  };
-
-  const handleSave = () => {
-    alert('Settings saved successfully!');
-  };
-
-  return (
-    <>
-      <Navbar />
-
-      <div className="min-h-screen py-12 px-4 bg-gray-100">
-        <div className="max-w-2xl mx-auto">
-          <h1 className="text-4xl font-bold mb-8 text-center">Settings</h1>
-
-          {/* Notification Settings */}
-          <Card title="Notifications" className="mb-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">Email Notifications</p>
-                  <p className="text-sm text-gray-600">Receive updates via email</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.emailNotifications}
-                  onChange={() => handleToggle('emailNotifications')}
-                  className="w-5 h-5 cursor-pointer"
-                />
-              </div>
-              <hr />
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">Push Notifications</p>
-                  <p className="text-sm text-gray-600">Get browser notifications</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.pushNotifications}
-                  onChange={() => handleToggle('pushNotifications')}
-                  className="w-5 h-5 cursor-pointer"
-                />
-              </div>
-            </div>
-          </Card>
-
-          {/* Privacy Settings */}
-          <Card title="Privacy & Security" className="mb-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">Public Profile</p>
-                  <p className="text-sm text-gray-600">Allow others to view your profile</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.publicProfile}
-                  onChange={() => handleToggle('publicProfile')}
-                  className="w-5 h-5 cursor-pointer"
-                />
-              </div>
-              <hr />
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">Two-Factor Authentication</p>
-                  <p className="text-sm text-gray-600">Add extra security to your account</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.twoFactorAuth}
-                  onChange={() => handleToggle('twoFactorAuth')}
-                  className="w-5 h-5 cursor-pointer"
-                />
-              </div>
-            </div>
-          </Card>
-
-          {/* Appearance Settings */}
-          <Card title="Appearance" className="mb-6">
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="font-medium">Dark Mode</p>
-                  <p className="text-sm text-gray-600">Use dark theme</p>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.darkMode}
-                  onChange={() => handleToggle('darkMode')}
-                  className="w-5 h-5 cursor-pointer"
-                />
-              </div>
-            </div>
-          </Card>
-
-          {/* Action Buttons */}
-          <Card className="bg-blue-50">
-            <div className="flex gap-4">
-              <button
-                onClick={handleSave}
-                className="bg-blue-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-blue-700 transition"
-              >
-                Save Changes
-              </button>
-              <button className="bg-red-600 text-white px-6 py-2 rounded-lg font-bold hover:bg-red-700 transition">
-                Delete Account
-              </button>
-            </div>
-          </Card>
-        </div>
+  return <>
+    <Navbar />
+    <main className="min-h-screen bg-gray-100 px-4 py-12">
+      <div className="mx-auto max-w-2xl">
+        <h1 className="mb-8 text-center text-4xl font-bold">Settings</h1>
+        {groups.map((group) => <Card key={group.title} title={group.title} className="mb-6"><div className="space-y-4">{group.items.map(([key, label, description]) => <label key={key} className="flex cursor-pointer items-center justify-between"><span><span className="block font-medium">{label}</span><span className="text-sm text-gray-600">{description}</span></span><input type="checkbox" checked={settings[key]} onChange={() => setSettings((current) => ({ ...current, [key]: !current[key] }))} className="h-5 w-5" /></label>)}</div></Card>)}
+        <Card className="bg-blue-50"><div className="flex items-center gap-4"><button onClick={handleSave} className="rounded-lg bg-blue-600 px-6 py-2 font-bold text-white hover:bg-blue-700">Save Changes</button>{message && <p role="status" className="text-sm text-gray-700">{message}</p>}</div></Card>
       </div>
-    </>
-  );
+    </main>
+  </>;
 }

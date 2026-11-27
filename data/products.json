@@ -1,0 +1,8 @@
+[
+  {"id":1,"image":"🎨","title":"Web Design Kit","description":"Complete design system for modern web apps","price":99,"rating":4.8,"reviews":245,"features":["Fully responsive design","Dark mode support","Accessibility optimized","Regular updates","Lifetime access","24/7 support"]},
+  {"id":2,"image":"⚡","title":"Performance Tool","description":"Optimize your application speed","price":49,"rating":4.6,"reviews":128,"features":["Real-time monitoring","Performance analytics","Automated optimization","Custom reports","Team collaboration","Browser integration"]},
+  {"id":3,"image":"🔒","title":"Security Suite","description":"Enterprise-level security features","price":199,"rating":4.9,"reviews":456,"features":["Advanced encryption","Threat detection","Compliance tools","Audit logs","Admin dashboard","Premium support"]},
+  {"id":4,"image":"📊","title":"Analytics Dashboard","description":"Track your metrics in real-time","price":79,"rating":4.7,"reviews":189,"features":["Custom metrics","Data visualization","Export reports","Real-time alerts","API access","Mobile app"]},
+  {"id":5,"image":"🛠️","title":"Developer Tools","description":"Build faster with powerful tools","price":129,"rating":4.8,"reviews":312,"features":["Code generation","IDE integration","CLI tools","Git integration","Test utilities","Documentation"]},
+  {"id":6,"image":"📚","title":"Documentation Pro","description":"Create beautiful documentation","price":59,"rating":4.5,"reviews":98,"features":["Markdown support","Auto-indexing","Search functionality","Syntax highlighting","Version control","Publishing tools"]}
+]

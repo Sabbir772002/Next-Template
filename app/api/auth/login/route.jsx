@@ -1,61 +1,36 @@
 import { NextResponse } from 'next/server';
-
-const DJANGO_BACKEND = 'http://127.0.0.1:8000';
+import { readFixture } from '@/lib/data';
 
 export async function POST(request) {
-  try {
-    const { username, password } = await request.json();
+  const { username, password } = await request.json();
+  if (!username || !password) return NextResponse.json({ detail: 'Username and password are required.' }, { status: 400 });
 
-    if (!username || !password) {
-      return NextResponse.json(
-        { detail: 'Username and password are required.' },
-        { status: 400 }
-      );
+  let tokens;
+  let backendUnavailable = false;
+  if (process.env.BACKEND_API_URL) {
+    try {
+      const response = await fetch(new URL('/api/token/', process.env.BACKEND_API_URL), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }), cache: 'no-store' });
+      const result = await response.json();
+      if (!response.ok || !result.access || !result.refresh) return NextResponse.json({ detail: result.detail || 'Invalid credentials.' }, { status: response.status || 401 });
+      tokens = result;
+    } catch (error) { if (error?.response) return error.response;
+      backendUnavailable = true;
+      console.info('Login backend unavailable; using demo credential fallback.', error instanceof Error ? error.message : error);
     }
-
-    // Call Django backend from server-side
-    const backendRes = await fetch(`${DJANGO_BACKEND}/api/token/`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ username, password }),
-    });
-
-    const data = await backendRes.json();
-
-    if (!backendRes.ok || !data?.access || !data?.refresh) {
-      return NextResponse.json(
-        { detail: data?.detail || 'Invalid credentials.' },
-        { status: backendRes.status || 401 }
-      );
-    }
-
-    // Tokens received server-side only - never exposed to client
-    const response = NextResponse.json({ ok: true, message: 'Login successful' });
-    const isProd = process.env.NODE_ENV === 'production';
-
-    // Set httpOnly cookies
-    response.cookies.set('access_token', data.access, {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 15, // 15 minutes
-    });
-
-    response.cookies.set('refresh_token', data.refresh, {
-      httpOnly: true,
-      secure: isProd,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7 days
-    });
-
-    return response;
-  } catch (error) {
-    console.error('Login error:', error);
-    return NextResponse.json(
-      { detail: 'An error occurred during login.' },
-      { status: 500 }
-    );
+  } else {
+    backendUnavailable = true;
   }
+
+  if (backendUnavailable) {
+    const demo = await readFixture('demo-user.json');
+    if (username !== demo.username || password !== demo.password) return NextResponse.json({ detail: 'Use the demo credentials listed in the README.' }, { status: 401 });
+    tokens = { access: 'demo-access-token', refresh: 'demo-refresh-token' };
+  }
+
+  const response = NextResponse.json({ ok: true, message: backendUnavailable ? 'Demo login successful' : 'Login successful' });
+  const secure = process.env.NODE_ENV === 'production';
+  response.cookies.set('access_token', tokens.access, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 15 });
+  response.cookies.set('refresh_token', tokens.refresh, { httpOnly: true, secure, sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 });
+  return response;
 }
+
